@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Assignment Tracker</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            color: white;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 28px;
+        }
+
+        .add-assignment {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 25px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #333;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        input[type="text"],
+        input[type="date"],
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus,
+        input[type="date"]:focus,
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .assignments-list {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .assignment-item {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 12px;
+            border-left: 4px solid;
+            position: relative;
+        }
+
+        .assignment-item.high {
+            border-left-color: #ef4444;
+        }
+
+        .assignment-item.medium {
+            border-left-color: #f59e0b;
+        }
+
+        .assignment-item.low {
+            border-left-color: #10b981;
+        }
+
+        .assignment-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 8px;
+        }
+
+        .assignment-title {
+            font-weight: 600;
+            font-size: 16px;
+            color: #1f2937;
+            flex: 1;
+            word-break: break-word;
+        }
+
+        .delete-btn {
+            background: #ef4444;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            cursor: pointer;
+            margin-left: 10px;
+        }
+
+        .assignment-details {
+            display: flex;
+            gap: 15px;
+            font-size: 13px;
+            color: #6b7280;
+            flex-wrap: wrap;
+        }
+
+        .detail-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .priority-badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .priority-badge.high {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .priority-badge.medium {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .priority-badge.low {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .due-soon {
+            color: #ef4444;
+            font-weight: 600;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #9ca3af;
+        }
+
+        .empty-state svg {
+            width: 80px;
+            height: 80px;
+            margin-bottom: 15px;
+            opacity: 0.3;
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 15px;
+            }
+
+            h1 {
+                font-size: 24px;
+            }
+
+            .add-assignment,
+            .assignments-list {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📚 Assignment Tracker</h1>
+
+        <div class="add-assignment">
+            <form id="assignmentForm">
+                <div class="form-group">
+                    <label for="assignmentName">Assignment Name</label>
+                    <input type="text" id="assignmentName" placeholder="e.g., Math Homework Ch. 5" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="dueDate">Due Date</label>
+                    <input type="date" id="dueDate" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="priority">Priority Level</label>
+                    <select id="priority" required>
+                        <option value="high">🔴 High Priority</option>
+                        <option value="medium" selected>🟡 Medium Priority</option>
+                        <option value="low">🟢 Low Priority</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="btn">Add Assignment</button>
+            </form>
+        </div>
+
+        <div class="assignments-list">
+            <div id="assignmentsList"></div>
+        </div>
+    </div>
+
+    <script>
+        // Load assignments from browser storage
+        let assignments = JSON.parse(localStorage.getItem('assignments')) || [];
+
+        // Set minimum date to today
+        document.getElementById('dueDate').min = new Date().toISOString().split('T')[0];
+
+        // Handle form submission
+        document.getElementById('assignmentForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const assignment = {
+                id: Date.now(),
+                name: document.getElementById('assignmentName').value,
+                dueDate: document.getElementById('dueDate').value,
+                priority: document.getElementById('priority').value
+            };
+
+            assignments.push(assignment);
+            saveAssignments();
+            displayAssignments();
+            
+            // Clear form
+            this.reset();
+        });
+
+        // Save to browser storage
+        function saveAssignments() {
+            localStorage.setItem('assignments', JSON.stringify(assignments));
+        }
+
+        // Display assignments
+        function displayAssignments() {
+            const container = document.getElementById('assignmentsList');
+            
+            if (assignments.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <svg fill="currentColor" viewBox="0 0 20 20">
+                            <path d="M9 2a1 1 0 000 2h2a1 1 0 100-2H9z"></path>
+                            <path fill-rule="evenodd" d="M4 5a2 2 0 012-2 3 3 0 003 3h2a3 3 0 003-3 2 2 0 012 2v11a2 2 0 01-2 2H6a2 2 0 01-2-2V5zm3 4a1 1 0 000 2h6a1 1 0 100-2H7zm0 4a1 1 0 000 2h6a1 1 0 100-2H7z" clip-rule="evenodd"></path>
+                        </svg>
+                        <p>No assignments yet!<br>Add your first assignment above.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            // Sort by due date (earliest first)
+            const sorted = [...assignments].sort((a, b) => 
+                new Date(a.dueDate) - new Date(b.dueDate)
+            );
+
+            container.innerHTML = sorted.map(assignment => {
+                const dueDate = new Date(assignment.dueDate);
+                const today = new Date();
+                const daysUntilDue = Math.ceil((dueDate - today) / (1000 * 60 * 60 * 24));
+                
+                let dueDateText = dueDate.toLocaleDateString('en-US', { 
+                    month: 'short', 
+                    day: 'numeric',
+                    year: 'numeric'
+                });
+                
+                let dueDateClass = '';
+                if (daysUntilDue < 0) {
+                    dueDateText += ' (Overdue!)';
+                    dueDateClass = 'due-soon';
+                } else if (daysUntilDue === 0) {
+                    dueDateText += ' (Today!)';
+                    dueDateClass = 'due-soon';
+                } else if (daysUntilDue === 1) {
+                    dueDateText += ' (Tomorrow)';
+                    dueDateClass = 'due-soon';
+                } else if (daysUntilDue <= 3) {
+                    dueDateText += ` (${daysUntilDue} days)`;
+                }
+
+                return `
+                    <div class="assignment-item ${assignment.priority}">
+                        <div class="assignment-header">
+                            <div class="assignment-title">${assignment.name}</div>
+                            <button class="delete-btn" onclick="deleteAssignment(${assignment.id})">Delete</button>
+                        </div>
+                        <div class="assignment-details">
+                            <div class="detail-item">
+                                <span>📅</span>
+                                <span class="${dueDateClass}">${dueDateText}</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="priority-badge ${assignment.priority}">${assignment.priority}</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Delete assignment
+        function deleteAssignment(id) {
+            assignments = assignments.filter(a => a.id !== id);
+            saveAssignments();
+            displayAssignments();
+        }
+
+        // Initial display
+        displayAssignments();
+    </script>
+</body>
+</html>
